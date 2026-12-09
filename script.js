@@ -61,6 +61,44 @@ menuCategoryButtons.forEach((button) => {
   });
 });
 
+const specialsGrid = document.querySelector(".specials-section .menu-grid");
+let centerUpdateFrame = 0;
+const updateCenteredSpecial = () => {
+  if (!specialsGrid) return;
+
+  const gridBounds = specialsGrid.getBoundingClientRect();
+  const gridCenter = gridBounds.left + gridBounds.width / 2;
+  let closestDish = null;
+  let closestDistance = Infinity;
+
+  specialsGrid.querySelectorAll(".dish-card:not([hidden])").forEach((dish) => {
+    const bounds = dish.getBoundingClientRect();
+    const distance = Math.abs(bounds.left + bounds.width / 2 - gridCenter);
+    if (distance < closestDistance) {
+      closestDish = dish;
+      closestDistance = distance;
+    }
+  });
+
+  specialsGrid.querySelectorAll(".dish-card").forEach((dish) => {
+    dish.classList.toggle("is-centered", dish === closestDish);
+  });
+};
+const scheduleCenteredSpecialUpdate = () => {
+  if (!centerUpdateFrame) {
+    centerUpdateFrame = requestAnimationFrame(() => {
+      centerUpdateFrame = 0;
+      updateCenteredSpecial();
+    });
+  }
+};
+
+if (specialsGrid) {
+  specialsGrid.addEventListener("scroll", scheduleCenteredSpecialUpdate, { passive: true });
+  window.addEventListener("resize", scheduleCenteredSpecialUpdate);
+  updateCenteredSpecial();
+}
+
 const filterButtons = document.querySelectorAll(".filter-chip");
 const dishes = document.querySelectorAll(".dish-card");
 filterButtons.forEach((button) => {
@@ -75,6 +113,10 @@ filterButtons.forEach((button) => {
         requestAnimationFrame(() => dish.classList.add("is-visible"));
       }
     });
+    if (specialsGrid) {
+      specialsGrid.scrollTo({ left: 0, behavior: "smooth" });
+      scheduleCenteredSpecialUpdate();
+    }
   });
 });
 
