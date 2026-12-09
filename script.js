@@ -58,46 +58,75 @@ menuCategoryButtons.forEach((button) => {
         category.querySelector(".menu-items").scrollLeft = 0;
       }
     });
+    scheduleCenteredCardUpdate();
   });
 });
 
+const centerCarousels = document.querySelectorAll(".menu-items, .specials-section .menu-grid");
 const specialsGrid = document.querySelector(".specials-section .menu-grid");
+const specialsScrollButtons = document.querySelectorAll("[data-specials-scroll]");
 let centerUpdateFrame = 0;
-const updateCenteredSpecial = () => {
-  if (!specialsGrid) return;
-
-  const gridBounds = specialsGrid.getBoundingClientRect();
-  const gridCenter = gridBounds.left + gridBounds.width / 2;
-  let closestDish = null;
-  let closestDistance = Infinity;
-
-  specialsGrid.querySelectorAll(".dish-card:not([hidden])").forEach((dish) => {
-    const bounds = dish.getBoundingClientRect();
-    const distance = Math.abs(bounds.left + bounds.width / 2 - gridCenter);
-    if (distance < closestDistance) {
-      closestDish = dish;
-      closestDistance = distance;
+const updateCenteredCards = () => {
+  centerUpdateFrame = 0;
+  centerCarousels.forEach((carousel) => {
+    const cardSelector = carousel.matches(".menu-items") ? ".menu-item" : ".dish-card";
+    const cards = Array.from(carousel.querySelectorAll(cardSelector));
+    if (!carousel.getClientRects().length) {
+      cards.forEach((card) => card.classList.remove("is-centered"));
+      return;
     }
+
+    const bounds = carousel.getBoundingClientRect();
+    const center = bounds.left + bounds.width / 2;
+    let closestCard = null;
+    let closestDistance = Infinity;
+
+    cards.filter((card) => !card.hidden).forEach((card) => {
+      const cardBounds = card.getBoundingClientRect();
+      const distance = Math.abs(cardBounds.left + cardBounds.width / 2 - center);
+      if (distance < closestDistance) {
+        closestCard = card;
+        closestDistance = distance;
+      }
+    });
+
+    cards.forEach((card) => card.classList.toggle("is-centered", card === closestCard));
   });
 
-  specialsGrid.querySelectorAll(".dish-card").forEach((dish) => {
-    dish.classList.toggle("is-centered", dish === closestDish);
-  });
-};
-const scheduleCenteredSpecialUpdate = () => {
-  if (!centerUpdateFrame) {
-    centerUpdateFrame = requestAnimationFrame(() => {
-      centerUpdateFrame = 0;
-      updateCenteredSpecial();
+  if (specialsGrid) {
+    const maxScroll = Math.max(0, specialsGrid.scrollWidth - specialsGrid.clientWidth);
+    specialsScrollButtons.forEach((button) => {
+      const direction = Number(button.dataset.specialsScroll);
+      button.disabled = direction < 0 ? specialsGrid.scrollLeft <= 1 : specialsGrid.scrollLeft >= maxScroll - 1;
     });
   }
 };
 
-if (specialsGrid) {
-  specialsGrid.addEventListener("scroll", scheduleCenteredSpecialUpdate, { passive: true });
-  window.addEventListener("resize", scheduleCenteredSpecialUpdate);
-  updateCenteredSpecial();
-}
+const scheduleCenteredCardUpdate = () => {
+  if (!centerUpdateFrame) {
+    centerUpdateFrame = requestAnimationFrame(() => {
+      updateCenteredCards();
+    });
+  }
+};
+
+centerCarousels.forEach((carousel) => {
+  carousel.addEventListener("scroll", scheduleCenteredCardUpdate, { passive: true });
+});
+window.addEventListener("resize", scheduleCenteredCardUpdate);
+updateCenteredCards();
+
+specialsScrollButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    if (!specialsGrid) return;
+
+    const firstVisibleCard = specialsGrid.querySelector(".dish-card:not([hidden])");
+    const cardWidth = firstVisibleCard ? firstVisibleCard.offsetWidth : specialsGrid.clientWidth * 0.8;
+    const gap = Number.parseFloat(getComputedStyle(specialsGrid).columnGap) || 0;
+    const direction = Number(button.dataset.specialsScroll);
+    specialsGrid.scrollBy({ left: direction * (cardWidth + gap), behavior: "smooth" });
+  });
+});
 
 const filterButtons = document.querySelectorAll(".filter-chip");
 const dishes = document.querySelectorAll(".dish-card");
@@ -115,7 +144,7 @@ filterButtons.forEach((button) => {
     });
     if (specialsGrid) {
       specialsGrid.scrollTo({ left: 0, behavior: "smooth" });
-      scheduleCenteredSpecialUpdate();
+      scheduleCenteredCardUpdate();
     }
   });
 });
@@ -128,46 +157,84 @@ const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
   .split("T")[0];
 bookingDate.min = localToday;
 
-bookingForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!bookingForm.reportValidity()) return;
+const bookingSubmitButton = bookingForm.querySelector('button[type="submit"]');
+const whatsappReservationLink = bookingForm.querySelector("#whatsapp-reservation");
+const reservationMessage = document.querySelector("#form-message");
 
+const createWhatsAppReservationUrl = () => {
   const data = new FormData(bookingForm);
-  const guestName = String(data.get("name")).trim();
-  const guestCount = Number(data.get("guests"));
   const reservationDate = new Intl.DateTimeFormat("en-KE", {
     day: "numeric",
     month: "long",
     year: "numeric",
   }).format(new Date(`${data.get("date")}T00:00:00`));
-  const timeValue = data.get("time");
-  const [hours, minutes] = timeValue.split(":").map(Number);
+  const [hours, minutes] = String(data.get("time")).split(":").map(Number);
   const formattedTime = `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
-  const tableChoice = data.get("table");
-  const notes = String(data.get("notes") || "").trim();
   const messageLines = [
     "Hello Happy Dining, I'd like to request a reservation.",
-    `Name: ${guestName}`,
+    `Name: ${String(data.get("name")).trim()}`,
     `Email: ${data.get("email")}`,
     `Phone: ${data.get("phone")}`,
     `Date: ${reservationDate}`,
     `Time: ${formattedTime}`,
-    `Guests: ${guestCount}`,
+    `Guests: ${data.get("guests")}`,
   ];
+  const tableChoice = data.get("table");
+  const notes = String(data.get("notes") || "").trim();
   if (tableChoice) messageLines.push(`Table option: ${tableChoice}`);
   if (notes) messageLines.push(`Notes: ${notes}`);
-  const message = document.querySelector("#form-message");
-  const whatsappLink = document.createElement("a");
-  whatsappLink.className = "form-message__link";
-  whatsappLink.href = `https://wa.me/254790862416?text=${encodeURIComponent(messageLines.join("\n"))}`;
-  whatsappLink.target = "_blank";
-  whatsappLink.rel = "noopener noreferrer";
-  whatsappLink.textContent = "Open WhatsApp to send your request ↗";
-  message.replaceChildren(
-    document.createTextNode("Your reservation details are ready. Open WhatsApp, review the message, then tap Send. The restaurant will confirm your table by reply."),
-    document.createElement("br"),
-    whatsappLink,
-  );
-  message.classList.add("is-visible");
+  return `https://wa.me/254790862416?text=${encodeURIComponent(messageLines.join("\n"))}`;
+};
+
+whatsappReservationLink.addEventListener("click", (event) => {
+  if (!bookingForm.reportValidity()) {
+    event.preventDefault();
+    return;
+  }
+
+  whatsappReservationLink.href = createWhatsAppReservationUrl();
+  reservationMessage.classList.remove("is-error");
+  reservationMessage.textContent = "Your reservation details are ready in WhatsApp. Review the message and tap Send; our team will reply there.";
+  reservationMessage.classList.add("is-visible");
+});
+
+bookingForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!bookingForm.reportValidity() || bookingSubmitButton.disabled) return;
+
+  reservationMessage.classList.remove("is-visible", "is-error");
+  bookingSubmitButton.disabled = true;
+  bookingSubmitButton.replaceChildren(document.createTextNode("Sending..."));
+
+  try {
+    const response = await fetch(bookingForm.action, {
+      method: "POST",
+      body: new FormData(bookingForm),
+      headers: { Accept: "application/json" },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Formspree returned HTTP ${response.status}. Please try again.`);
+    }
+
+    reservationMessage.textContent = "Thanks! Your reservation request was sent through Formspree. Our team will reply to the email or phone number you provided.";
+    reservationMessage.classList.add("is-visible");
+    window.alert("Your reservation request was sent successfully!");
+    bookingForm.reset();
+  } catch (error) {
+    console.error("Reservation request failed.", error);
+    const details = error instanceof TypeError
+      ? "We couldn't reach the reservation service. Check your connection and try again."
+      : error instanceof Error
+        ? error.message
+        : "An unexpected error occurred.";
+    reservationMessage.textContent = `Your reservation wasn't sent. ${details} You can also call +254 790 862 416.`;
+    reservationMessage.classList.add("is-visible", "is-error");
+  } finally {
+    bookingSubmitButton.disabled = false;
+    const arrow = document.createElement("span");
+    arrow.textContent = "↗";
+    bookingSubmitButton.replaceChildren(document.createTextNode("Send reservation request "), arrow);
+  }
 });
 

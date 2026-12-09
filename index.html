@@ -123,7 +123,7 @@
               <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/coffee-tea.jpg" alt="A cup of freshly brewed Kenyan chai" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Kenyan chai</h4><p>Locally brewed spiced tea, served hot</p></div><span class="menu-item__price">KSh 250</span></div></li>
               <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/soft-drinks-option.jpg" alt="Chilled cola, orange, or lemon-lime soft drink" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Soft drinks</h4><p>Cola, orange, or lemon-lime (300 ml)</p></div><span class="menu-item__price">KSh 250</span></div></li>
               <li class="menu-item"><img src="https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="Freshly squeezed orange juice served chilled" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Fresh orange juice</h4><p>Freshly squeezed and served chilled</p></div><span class="menu-item__price">KSh 450</span></div></li>
-              <li class="menu-item"><img src="https://images.unsplash.com/photo-1543255006-d6395b6f1171?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="Thick mango smoothie served cold" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Mango smoothie</h4><p>Blended mango with creamy yoghurt</p></div><span class="menu-item__price">KSh 550</span></div></li>
+              <li class="menu-item"><img src="https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="A mango smoothie in a glass beside a fresh mango" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Mango smoothie</h4><p>Blended mango with creamy yoghurt</p></div><span class="menu-item__price">KSh 550</span></div></li>
               <li class="menu-item"><img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="Passion fruit and mint cooler served over ice" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Passion mint cooler</h4><p>Passion fruit, lime, and mint, served over ice</p></div><span class="menu-item__price">KSh 600</span></div></li>
             </ul>
           </article>
@@ -143,7 +143,12 @@
           <button class="filter-chip" data-filter="mediterranean" type="button">Mediterranean</button>
           <button class="filter-chip" data-filter="kenyan" type="button">Kenyan</button>
         </div>
-        <div class="menu-grid" role="region" aria-label="Chef's specials; scroll horizontally to browse" tabindex="0">
+        <div class="specials-carousel-controls reveal" role="group" aria-label="Scroll chef's specials">
+          <span>Swipe or use arrows to browse</span>
+          <button type="button" data-specials-scroll="-1" aria-controls="specials-carousel" aria-label="Previous chef's special">←</button>
+          <button type="button" data-specials-scroll="1" aria-controls="specials-carousel" aria-label="Next chef's special">→</button>
+        </div>
+        <div class="menu-grid" id="specials-carousel" role="region" aria-label="Chef's specials; scroll horizontally to browse" tabindex="0">
           <article class="dish-card reveal" data-category="italian">
             <div class="dish-card__image"><img src="https://tommylee-alt.github.io/My-hotel2/images/mushroom-risotto.jpg" alt="Mushroom risotto garnished with fresh herbs" loading="lazy" /><span class="dish-card__tag">ITALIAN</span></div>
             <div class="dish-card__info"><div><h3>Truffle mushroom risotto</h3><p>Creamy arborio rice with wild mushrooms, parmesan, and truffle oil.</p></div><span class="dish-card__price">KSh 1,850</span></div>
@@ -198,11 +203,12 @@
         <div class="reservation__intro">
           <p class="eyebrow eyebrow--light reveal"><span class="eyebrow__line"></span> Make a reservation</p>
           <h2 class="reveal">Save your<br /><em>table.</em></h2>
-          <p class="reservation__copy reveal">Enter your preferred date, time, party size, and contact details. WhatsApp will open with a ready-to-send request; our team will confirm by reply.</p>
-          <div class="reservation__contact reveal"><span>Call the restaurant</span><a href="tel:+254790862416">+254 790 862 416 <span>↗</span></a></div>
+          <p class="reservation__copy reveal">Enter your preferred date, time, party size, and contact details. Send with Formspree or WhatsApp and our team will reply through your chosen channel.</p>
+          <div class="reservation__contact reveal"><span>Call or email the restaurant</span><a href="tel:+254790862416">+254 790 862 416 <span>↗</span></a><a href="mailto:bruce2005510@gmail.com">bruce2005510@gmail.com <span>↗</span></a></div>
           <span class="reservation__decoration" aria-hidden="true">✳</span>
         </div>
-        <form class="booking-form reveal" id="booking-form">
+        <form class="booking-form reveal" id="booking-form" action="https://formspree.io/f/xaejqbze" method="POST">
+          <input type="hidden" name="_subject" value="Happy Dining reservation request" />
           <div class="form-heading"><span>Your details</span><span class="form-heading__required">* REQUIRED</span></div>
           <div class="form-grid">
             <label class="field"><span>Your name *</span><input name="name" autocomplete="name" placeholder="e.g. Alex Wanjiku" required /></label>
@@ -222,7 +228,7 @@
             <p class="table-options__note">Table prices are estimates and will be confirmed by the restaurant.</p>
           </fieldset>
           <label class="field field--notes"><span>Anything else we should know?</span><textarea name="notes" rows="2" placeholder="A birthday? Dietary needs? Let us know."></textarea></label>
-          <div class="form-submit"><p>Continue to WhatsApp to send your request. Your table is confirmed when our team replies.</p><button class="button button--dark" type="submit">Continue to WhatsApp <span>↗</span></button></div>
+          <div class="form-submit"><p>Choose how you’d like to send your reservation request:</p><div class="form-submit__actions"><button class="button button--dark" type="submit">Send with Formspree <span>↗</span></button><a class="text-link" id="whatsapp-reservation" href="https://wa.me/254790862416" target="_blank" rel="noopener noreferrer">Send via WhatsApp <span>↗</span></a></div></div>
           <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
         </form>
       </section>
@@ -244,14 +250,15 @@
         <div class="contact-actions">
           <a class="button button--dark" href="https://wa.me/254790862416?text=Hello%20Happy%20Dining%2C%20I%27d%20like%20to%20share%20some%20feedback." target="_blank" rel="noopener noreferrer">Message us on WhatsApp <span>↗</span></a>
           <a class="text-link" href="tel:+254790862416">Call +254 790 862 416 <span>↗</span></a>
-          <p>WhatsApp us or call during opening hours.</p>
+          <a class="text-link" href="mailto:bruce2005510@gmail.com">Email bruce2005510@gmail.com <span>↗</span></a>
+          <p>Our team will reply by email or WhatsApp during opening hours.</p>
         </div>
       </section>
 
       <section class="faq section-pad" id="faq">
         <div class="faq__intro"><p class="eyebrow reveal"><span class="eyebrow__line"></span> Good to know</p><h2 class="reveal">Frequently asked<br /><em>questions.</em></h2></div>
         <div class="faq-list">
-          <details class="faq-item reveal"><summary>How do I request a reservation?<span>+</span></summary><p>Complete the reservation form and continue to WhatsApp. Review the pre-filled message and tap Send; our team will reply to confirm your table.</p></details>
+          <details class="faq-item reveal"><summary>How do I request a reservation?<span>+</span></summary><p>Complete the reservation form and choose Formspree or WhatsApp. If you choose WhatsApp, review the pre-filled message and tap Send. Our team will reply through your chosen channel.</p></details>
           <details class="faq-item reveal"><summary>Can I request a particular table option?<span>+</span></summary><p>Choose Standard, Classic, or VIP in the form. Listed prices are estimates — our team will confirm the final details when we get in touch.</p></details>
           <details class="faq-item reveal"><summary>Can you accommodate food allergies or dietary needs?<span>+</span></summary><p>Please mention any dietary needs in your reservation notes and contact us before your visit. Our team will be happy to talk through the menu.</p></details>
           <details class="faq-item reveal"><summary>How can I get in touch?<span>+</span></summary><p>Call us on <a href="tel:+254790862416">+254 790 862 416</a> or use the reservation form and we’ll get back to you.</p></details>
@@ -263,7 +270,7 @@
       <div class="footer__top"><a class="brand brand--footer" href="#top" aria-label="Happy Dining home"><span class="brand__mark" aria-hidden="true"><span class="brand__symbol"><span class="brand__cloche-knob"></span><span class="brand__cloche"></span><span class="brand__dish"></span></span></span><span class="brand__name">Happy <span>Dining</span></span></a><a class="footer__back" href="#top">BACK TO TOP ↑</a></div>
       <div class="footer__details" aria-label="Restaurant details">
         <div class="footer__detail"><span>VISIT US</span><address>123 Moi Avenue<br />Nairobi, Kenya</address><a href="https://www.google.com/maps/search/?api=1&amp;query=123+Moi+Avenue%2C+Nairobi%2C+Kenya" target="_blank" rel="noopener noreferrer">Get directions ↗</a></div>
-        <div class="footer__detail"><span>CALL US</span><a href="tel:+254790862416">+254 790 862 416</a><a href="https://wa.me/254790862416?text=Hello%20Happy%20Dining" target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a></div>
+        <div class="footer__detail"><span>CONTACT US</span><a href="tel:+254790862416">+254 790 862 416</a><a href="mailto:bruce2005510@gmail.com">bruce2005510@gmail.com</a><a href="https://wa.me/254790862416?text=Hello%20Happy%20Dining" target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a></div>
         <div class="footer__detail"><span>OPENING HOURS</span><p>Monday – Friday<br />9am – 9pm</p><p>Saturday – Sunday<br />10am – 10pm</p></div>
         <div class="footer__detail"><span>GOOD TO KNOW</span><p>Freshly prepared food, warm service, and a table ready for good company.</p></div>
       </div>
