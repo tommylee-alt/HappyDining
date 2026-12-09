@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#faf8f3" />
+    <meta name="description" content="Thoughtful cooking, seasonal ingredients, and a warm welcome at Happy Dining in Nairobi." />
+    <title>Happy Dining — Good food, good company</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" sizes="any" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="announcement">
+      <span class="announcement__dot"></span>
+      123 Moi Avenue <span class="announcement__divider">—</span> Nairobi, Kenya <span class="announcement__divider">—</span> +254 790 862 416
+    </div>
+    <header class="site-header" id="top">
+      <a class="brand" href="#top" aria-label="Happy Dining home">
+        <span class="brand__mark" aria-hidden="true"><span class="brand__symbol"><span class="brand__cloche-knob"></span><span class="brand__cloche"></span><span class="brand__dish"></span></span></span>
+        <span class="brand__name">Happy <span>Dining</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
+        <span></span><span></span>
+      </button>
+      <nav class="nav" id="primary-nav" aria-label="Main navigation">
+        <a href="#top">Home</a>
+        <a href="#story">About</a>
+        <a href="#menu">The menu</a>
+        <a href="#experience">Services</a>
+        <a href="#visit">Visit</a>
+        <a href="#feedback">Message us</a>
+        <a href="#faq">FAQ</a>
+        <a href="tel:+254790862416">Contact</a>
+        <a class="nav__reserve" href="#reservation">Book a table <span>↗</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero__copy">
+          <p class="eyebrow reveal"><span class="eyebrow__line"></span> Good food, good company</p>
+          <h1 class="reveal">Welcome to<br /><em>Happy Dining.</em></h1>
+          <p class="hero__intro reveal">Join us on Moi Avenue for comforting favourites and a relaxed meal with friends or family. Browse the menu or request a table.</p>
+          <div class="hero__actions reveal">
+            <a class="button button--dark" href="#reservation">Find your table <span>↗</span></a>
+            <a class="text-link" href="#menu">Explore the menu <span>↓</span></a>
+          </div>
+        </div>
+        <div class="hero__visual">
+          <div class="hero__image" role="img" aria-label="A beautifully arranged table with a freshly prepared meal"></div>
+          <div class="hero__caption"><span>123 Moi Avenue</span><span>Nairobi, Kenya</span></div>
+        </div>
+        <a class="scroll-cue" href="#story" aria-label="Scroll to our story"><span></span> SCROLL TO SAVOR</a>
+      </section>
+
+      <section class="story section-pad" id="story">
+        <div class="story__image-wrap reveal">
+          <img src="https://tommylee-alt.github.io/My-hotel2/images/menu-food.jpg" alt="A freshly prepared meal with seasonal vegetables" loading="lazy" />
+          <span class="story__image-label">HAPPY DINING · NAIROBI</span>
+        </div>
+        <div class="story__copy">
+          <p class="eyebrow reveal"><span class="eyebrow__line"></span> Our story</p>
+          <h2 class="reveal">About <em>Happy Dining.</em></h2>
+          <p class="body-copy reveal">Happy Dining is a place to share a relaxed meal in the heart of Nairobi. Find us on Moi Avenue for lunch, dinner, or a meal with friends and family.</p>
+          <p class="body-copy reveal">Our menu ranges from familiar favourites to dishes inspired by cuisines around the world, with appetizers, mains, desserts, and drinks. Let us know about dietary needs when you get in touch.</p>
+          <a class="text-link reveal" href="#menu">Explore the menu <span>↗</span></a>
+        </div>
+      </section>
+
+      <section class="menu-section section-pad" id="menu">
+        <div class="section-heading">
+          <div><p class="eyebrow reveal"><span class="eyebrow__line"></span> Made fresh for you</p><h2 class="reveal">Explore our <em>menu.</em></h2></div>
+          <p class="section-heading__aside reveal">A selection of restaurant favourites.<br />All prices are in Kenyan shillings.</p>
+        </div>
+        <div class="menu-filters menu-category-filters reveal" role="group" aria-label="Show menu category">
+          <button class="menu-filter is-active" data-menu-filter="appetizers" type="button" aria-pressed="true" aria-controls="appetizers">Appetizers</button>
+          <button class="menu-filter" data-menu-filter="mains" type="button" aria-pressed="false" aria-controls="mains">Main courses</button>
+          <button class="menu-filter" data-menu-filter="desserts" type="button" aria-pressed="false" aria-controls="desserts">Desserts</button>
+          <button class="menu-filter" data-menu-filter="beverages" type="button" aria-pressed="false" aria-controls="beverages">Beverages</button>
+        </div>
+        <div class="menu-categories">
+          <article class="menu-category reveal is-visible" id="appetizers" data-menu-category="appetizers">
+            <header class="menu-category__head"><div><h3>Appetizers</h3><p>Start with something delicious</p></div><span>01</span></header>
+            <ul class="menu-items" tabindex="0" aria-label="Appetizer dishes; scroll horizontally to browse">
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/bruschetta.jpg" alt="Toasted bruschetta topped with tomato and fresh herbs" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Bruschetta</h4><p>Toasted bread with tomato, basil, and olive oil</p></div><span class="menu-item__price">KSh 750</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/calamari.jpg" alt="Crispy calamari with lime and dipping sauce" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Crispy calamari</h4><p>Lightly fried and served with lemon</p></div><span class="menu-item__price">KSh 1,250</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/garlic-bread.jpg" alt="Golden garlic bread slices topped with herbs" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Garlic bread</h4><p>Warm bread with garlic butter and herbs</p></div><span class="menu-item__price">KSh 550</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/soup-of-day.jpg" alt="Tomato soup garnished with fresh basil" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Soup of the day</h4><p>Ask us what the kitchen is preparing</p></div><span class="menu-item__price">KSh 650</span></div></li>
+            </ul>
+          </article>
+          <article class="menu-category reveal" id="mains" data-menu-category="mains" hidden>
+            <header class="menu-category__head"><div><h3>Main courses</h3><p>Seasonal favourites and classics</p></div><span>02</span></header>
+            <ul class="menu-items" tabindex="0" aria-label="Main course dishes; scroll horizontally to browse">
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/roast-chicken.jpg" alt="Herb-roasted chicken with vegetables and potatoes" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Roast chicken</h4><p>Herb-roasted chicken with seasonal vegetables</p></div><span class="menu-item__price">KSh 1,550</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/grilled-salmon.jpg" alt="Grilled salmon fillet with seared grill marks" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Grilled salmon</h4><p>Served with lemon and your choice of sides</p></div><span class="menu-item__price">KSh 2,300</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/garden-pasta.jpg" alt="Fusilli pasta tossed with tomato sauce and vegetables" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Garden pasta</h4><p>Pasta tossed with vegetables and fresh herbs</p></div><span class="menu-item__price">KSh 1,350</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/vegetable-risotto.jpg" alt="Creamy vegetable risotto topped with fresh herbs" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Vegetable risotto</h4><p>Creamy rice with seasonal vegetables</p></div><span class="menu-item__price">KSh 1,450</span></div></li>
+            </ul>
+          </article>
+          <article class="menu-category reveal" id="desserts" data-menu-category="desserts" hidden>
+            <header class="menu-category__head"><div><h3>Desserts</h3><p>A sweet finish to your meal</p></div><span>03</span></header>
+            <ul class="menu-items" tabindex="0" aria-label="Desserts; scroll horizontally to browse">
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/chocolate-cake.jpg" alt="Rich chocolate cake layered with chocolate cream" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Chocolate cake</h4><p>Rich chocolate cake, served by the slice</p></div><span class="menu-item__price">KSh 650</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/cheesecake.jpg" alt="Classic cheesecake served with berries" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Classic cheesecake</h4><p>Creamy cheesecake with a crumb crust</p></div><span class="menu-item__price">KSh 700</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/fruit-plate.jpg" alt="Seasonal fruit platter with melon, grapes, and citrus" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Seasonal fruit plate</h4><p>A fresh selection of seasonal fruit</p></div><span class="menu-item__price">KSh 550</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/ice-cream.jpg" alt="Ice cream with chocolate and cookie toppings" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Ice cream</h4><p>Ask about today's available flavours</p></div><span class="menu-item__price">KSh 450</span></div></li>
+            </ul>
+          </article>
+          <article class="menu-category reveal" id="beverages" data-menu-category="beverages" hidden>
+            <header class="menu-category__head"><div><h3>Beverages</h3><p>Drinks to complement every dish</p></div><span>04</span></header>
+            <ul class="menu-items" tabindex="0" aria-label="Beverages; scroll horizontally to browse">
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/lemonade.jpg" alt="Chilled lemonade with fresh lemon and mint" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Fresh lemonade</h4><p>House lemonade served chilled</p></div><span class="menu-item__price">KSh 400</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/water.jpg" alt="Glass of sparkling water" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Still or sparkling water</h4><p>Choose your preferred water</p></div><span class="menu-item__price">KSh 300</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/coffee-tea.jpg" alt="Coffee and tea served in ceramic cups" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Coffee and tea</h4><p>A selection of hot drinks</p></div><span class="menu-item__price">KSh 350</span></div></li>
+              <li class="menu-item"><img src="https://tommylee-alt.github.io/My-hotel2/images/soft-drinks-option.jpg" alt="Chilled soft drink served over ice" loading="lazy" /><div class="menu-item__details"><div class="menu-item__copy"><h4>Soft drinks</h4><p>Ask your server for available options</p></div><span class="menu-item__price">KSh 300</span></div></li>
+            </ul>
+          </article>
+        </div>
+        <p class="menu-note">Prices are shown for guidance. Please ask the team about current availability.</p>
+      </section>
+
+      <section class="specials-section section-pad" id="specials">
+        <div class="section-heading">
+          <div><p class="eyebrow reveal"><span class="eyebrow__line"></span> A little something special</p><h2 class="reveal">Chef's <em>specials.</em></h2></div>
+          <p class="section-heading__aside reveal">Four kitchen picks, from Italian to Kenyan.</p>
+        </div>
+        <div class="menu-filters reveal" role="group" aria-label="Filter chef's specials by cuisine">
+          <button class="filter-chip is-active" data-filter="all" type="button">Everything <span>04</span></button>
+          <button class="filter-chip" data-filter="italian" type="button">Italian</button>
+          <button class="filter-chip" data-filter="japanese" type="button">Japanese</button>
+          <button class="filter-chip" data-filter="mediterranean" type="button">Mediterranean</button>
+          <button class="filter-chip" data-filter="kenyan" type="button">Kenyan</button>
+        </div>
+        <div class="menu-grid">
+          <article class="dish-card reveal" data-category="italian">
+            <div class="dish-card__image"><img src="https://tommylee-alt.github.io/My-hotel2/images/mushroom-risotto.jpg" alt="Mushroom risotto garnished with fresh herbs" loading="lazy" /><span class="dish-card__tag">ITALIAN</span></div>
+            <div class="dish-card__info"><div><h3>Truffle mushroom risotto</h3><p>Creamy arborio rice with wild mushrooms, parmesan, and truffle oil.</p></div><span class="dish-card__price">KSh 1,850</span></div>
+          </article>
+          <article class="dish-card reveal" data-category="japanese">
+            <div class="dish-card__image"><img src="https://tommylee-alt.github.io/My-hotel2/images/teriyaki-salmon.jpg" alt="Glazed salmon with greens and sesame seeds" loading="lazy" /><span class="dish-card__tag">JAPANESE</span></div>
+            <div class="dish-card__info"><div><h3>Teriyaki salmon bowl</h3><p>Grilled salmon over jasmine rice with sesame greens and citrus glaze.</p></div><span class="dish-card__price">KSh 2,300</span></div>
+          </article>
+          <article class="dish-card reveal" data-category="mediterranean">
+            <div class="dish-card__image"><img src="https://tommylee-alt.github.io/My-hotel2/images/herb-chicken.jpg" alt="Grilled herb chicken served with rice" loading="lazy" /><span class="dish-card__tag">MEDITERRANEAN</span></div>
+            <div class="dish-card__info"><div><h3>Herb chicken skillet</h3><p>Charred chicken with olives, tomatoes, lemon, and fresh rosemary.</p></div><span class="dish-card__price">KSh 1,750</span></div>
+          </article>
+          <article class="dish-card reveal" data-category="kenyan">
+            <div class="dish-card__image"><img src="https://tommylee-alt.github.io/My-hotel2/images/nyama-choma.jpg" alt="Kenyan-style meat skewers grilling over charcoal" loading="lazy" /><span class="dish-card__tag">KENYAN</span></div>
+            <div class="dish-card__info"><div><h3>Nyama choma platter</h3><p>Grilled meats, ugali, kachumbari, and a rich house sauce.</p></div><span class="dish-card__price">KSh 2,100</span></div>
+          </article>
+        </div>
+        <p class="menu-note">Chef's special prices are estimates. Please confirm current prices and availability with the team.</p>
+      </section>
+
+      <section class="experience section-pad" id="experience">
+        <div class="section-heading">
+          <div><p class="eyebrow reveal"><span class="eyebrow__line"></span> Here for every occasion</p><h2 class="reveal">Our <em>services.</em></h2></div>
+          <a class="text-link reveal" href="#reservation">Plan your visit <span>↗</span></a>
+        </div>
+        <div class="experience-grid">
+          <article class="experience-card experience-card--feature reveal"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Warmly lit restaurant interior with comfortable tables and seating" loading="lazy" /><div class="experience-card__overlay"><span>01 — DINE IN</span><h3>Relaxed<br />dine-in.</h3><p>Settle in, explore the menu, and enjoy freshly prepared food in a comfortable setting.</p></div></article>
+          <div class="experience-stack">
+            <article class="mini-experience reveal"><img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Friends sharing a meal around a restaurant table" loading="lazy" /><span class="mini-experience__number">02</span><h3>Group dining.</h3><p>Share a meal with family, friends, or colleagues around the table.</p></article>
+            <article class="mini-experience reveal"><img src="https://images.unsplash.com/photo-1559329007-40df8a9345d8?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Restaurant team serving guests at tables" loading="lazy" /><span class="mini-experience__number">03</span><h3>Warm hospitality.</h3><p>Our friendly team is here to make every visit feel special.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="reservation section-pad" id="reservation">
+        <div class="reservation__intro">
+          <p class="eyebrow eyebrow--light reveal"><span class="eyebrow__line"></span> Make a reservation</p>
+          <h2 class="reveal">Save your<br /><em>table.</em></h2>
+          <p class="reservation__copy reveal">Enter your preferred date, time, party size, and contact details. WhatsApp will open with a ready-to-send request; our team will confirm by reply.</p>
+          <div class="reservation__contact reveal"><span>Call the restaurant</span><a href="tel:+254790862416">+254 790 862 416 <span>↗</span></a></div>
+          <span class="reservation__decoration" aria-hidden="true">✳</span>
+        </div>
+        <form class="booking-form reveal" id="booking-form">
+          <div class="form-heading"><span>Your details</span><span class="form-heading__required">* REQUIRED</span></div>
+          <div class="form-grid">
+            <label class="field"><span>Your name *</span><input name="name" autocomplete="name" placeholder="e.g. Alex Wanjiku" required /></label>
+            <label class="field"><span>Email address *</span><input name="email" type="email" autocomplete="email" placeholder="you@example.com" required /></label>
+            <label class="field"><span>Date *</span><input name="date" type="date" required /></label>
+            <label class="field"><span>Time *</span><input name="time" type="time" min="09:00" max="21:00" step="900" required /><small class="field__hint">9am–9pm, in 15-minute intervals</small></label>
+            <label class="field"><span>Number of guests *</span><input name="guests" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 2" required /></label>
+            <label class="field"><span>Phone number *</span><input name="phone" type="tel" autocomplete="tel" placeholder="+254 ..." required /></label>
+          </div>
+          <fieldset class="table-options">
+            <legend>Choose your table <span>Optional</span></legend>
+            <div class="table-options__grid">
+              <label class="table-option"><input type="radio" name="table" value="Standard — KSh 1,000" /><span class="table-option__card"><strong>Standard</strong><small>Everyday comfort</small><b>KSh 1,000</b></span></label>
+              <label class="table-option"><input type="radio" name="table" value="Classic — KSh 2,500" /><span class="table-option__card"><strong>Classic</strong><small>A little extra ease</small><b>KSh 2,500</b></span></label>
+              <label class="table-option"><input type="radio" name="table" value="VIP — KSh 3,500" /><span class="table-option__card"><strong>VIP</strong><small>For a special one</small><b>KSh 3,500</b></span></label>
+            </div>
+            <p class="table-options__note">Table prices are estimates and will be confirmed by the restaurant.</p>
+          </fieldset>
+          <label class="field field--notes"><span>Anything else we should know?</span><textarea name="notes" rows="2" placeholder="A birthday? Dietary needs? Let us know."></textarea></label>
+          <div class="form-submit"><p>Continue to WhatsApp to send your request. Your table is confirmed when our team replies.</p><button class="button button--dark" type="submit">Continue to WhatsApp <span>↗</span></button></div>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="visit section-pad" id="visit">
+        <div class="visit__head"><p class="eyebrow reveal"><span class="eyebrow__line"></span> Plan your visit</p><h2 class="reveal">Find <em>us.</em></h2></div>
+        <div class="visit__grid">
+          <div class="visit__map reveal"><div class="map-pattern"></div><div class="map-pin" aria-hidden="true"><span></span></div><div class="map-label">MOI AVENUE <span>NAIROBI</span></div><a href="https://www.google.com/maps/search/?api=1&query=123+Moi+Avenue%2C+Nairobi%2C+Kenya" target="_blank" rel="noopener noreferrer" class="map-directions">Get directions <span>↗</span></a></div>
+          <div class="visit__details reveal">
+            <div class="visit-detail"><span class="visit-detail__label">FIND THE DOOR</span><h3>123 Moi Avenue<br />Nairobi, Kenya</h3></div>
+            <div class="visit-detail"><span class="visit-detail__label">WHEN WE'RE HERE</span><div class="hours"><p><span>Monday — Friday</span><b>9am – 9pm</b></p><p><span>Saturday — Sunday</span><b>10am – 10pm</b></p></div></div>
+            <div class="visit-detail"><span class="visit-detail__label">SAY HELLO</span><a href="tel:+254790862416">+254 790 862 416 <span>↗</span></a></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="review-strip" id="feedback">
+        <div class="review-strip__copy"><p class="eyebrow"><span class="eyebrow__line"></span> We're here to help</p><h2>Questions or<br /><em>feedback?</em></h2><p>Call or message our team about your visit, dietary needs, or a special request.</p></div>
+        <div class="contact-actions">
+          <a class="button button--dark" href="https://wa.me/254790862416?text=Hello%20Happy%20Dining%2C%20I%27d%20like%20to%20share%20some%20feedback." target="_blank" rel="noopener noreferrer">Message us on WhatsApp <span>↗</span></a>
+          <a class="text-link" href="tel:+254790862416">Call +254 790 862 416 <span>↗</span></a>
+          <p>WhatsApp us or call during opening hours.</p>
+        </div>
+      </section>
+
+      <section class="faq section-pad" id="faq">
+        <div class="faq__intro"><p class="eyebrow reveal"><span class="eyebrow__line"></span> Good to know</p><h2 class="reveal">Frequently asked<br /><em>questions.</em></h2></div>
+        <div class="faq-list">
+          <details class="faq-item reveal"><summary>How do I request a reservation?<span>+</span></summary><p>Complete the reservation form and continue to WhatsApp. Review the pre-filled message and tap Send; our team will reply to confirm your table.</p></details>
+          <details class="faq-item reveal"><summary>Can I request a particular table option?<span>+</span></summary><p>Choose Standard, Classic, or VIP in the form. Listed prices are estimates — our team will confirm the final details when we get in touch.</p></details>
+          <details class="faq-item reveal"><summary>Can you accommodate food allergies or dietary needs?<span>+</span></summary><p>Please mention any dietary needs in your reservation notes and contact us before your visit. Our team will be happy to talk through the menu.</p></details>
+          <details class="faq-item reveal"><summary>How can I get in touch?<span>+</span></summary><p>Call us on <a href="tel:+254790862416">+254 790 862 416</a> or use the reservation form and we’ll get back to you.</p></details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__top"><a class="brand brand--footer" href="#top" aria-label="Happy Dining home"><span class="brand__mark" aria-hidden="true"><span class="brand__symbol"><span class="brand__cloche-knob"></span><span class="brand__cloche"></span><span class="brand__dish"></span></span></span><span class="brand__name">Happy <span>Dining</span></span></a><a class="footer__back" href="#top">BACK TO TOP ↑</a></div>
+      <div class="footer__details" aria-label="Restaurant details">
+        <div class="footer__detail"><span>VISIT US</span><address>123 Moi Avenue<br />Nairobi, Kenya</address><a href="https://www.google.com/maps/search/?api=1&amp;query=123+Moi+Avenue%2C+Nairobi%2C+Kenya" target="_blank" rel="noopener noreferrer">Get directions ↗</a></div>
+        <div class="footer__detail"><span>CALL US</span><a href="tel:+254790862416">+254 790 862 416</a><a href="https://wa.me/254790862416?text=Hello%20Happy%20Dining" target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a></div>
+        <div class="footer__detail"><span>OPENING HOURS</span><p>Monday – Friday<br />9am – 9pm</p><p>Saturday – Sunday<br />10am – 10pm</p></div>
+        <div class="footer__detail"><span>GOOD TO KNOW</span><p>Freshly prepared food, warm service, and a table ready for good company.</p></div>
+      </div>
+      <div class="footer__bottom"><span>© <span data-current-year></span> Happy Dining. Made with care in Nairobi.</span><span>GOOD FOOD. GOOD COMPANY.</span></div>
+    </footer>
+  </body>
+</html>
