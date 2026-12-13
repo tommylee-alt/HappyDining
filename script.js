@@ -149,6 +149,57 @@ filterButtons.forEach((button) => {
   });
 });
 
+const ratingForm = document.querySelector("#rating-form");
+const ratingValue = document.querySelector("#rating-value");
+const ratingStars = Array.from(document.querySelectorAll(".rating-star"));
+const ratingLabel = document.querySelector("#rating-label");
+const ratingMessage = document.querySelector("#rating-message");
+const ratingLabels = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
+
+const displayRating = (rating) => {
+  ratingStars.forEach((star) => {
+    const starValue = Number(star.dataset.rating);
+    star.classList.toggle("is-active", starValue <= rating);
+  });
+};
+
+ratingStars.forEach((star) => {
+  star.addEventListener("mouseenter", () => displayRating(Number(star.dataset.rating)));
+  star.addEventListener("focus", () => displayRating(Number(star.dataset.rating)));
+  star.addEventListener("mouseleave", () => displayRating(Number(ratingValue.value)));
+  star.addEventListener("blur", () => displayRating(Number(ratingValue.value)));
+  star.addEventListener("click", () => {
+    const rating = Number(star.dataset.rating);
+    ratingValue.value = String(rating);
+    ratingStars.forEach((item) => {
+      item.setAttribute("aria-checked", item === star ? "true" : "false");
+    });
+    ratingLabel.textContent = `${rating} out of 5 - ${ratingLabels[rating]}`;
+    displayRating(rating);
+  });
+});
+
+ratingForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!ratingValue.value) {
+    ratingMessage.textContent = "Please choose a star rating first.";
+    ratingMessage.classList.add("is-error");
+    ratingStars[0].focus();
+    return;
+  }
+
+  const comment = ratingForm.elements.comment.value.trim();
+  const messageLines = [
+    "Hello Happy Dining, here is my review.",
+    `Rating: ${ratingValue.value} out of 5 stars`,
+  ];
+  if (comment) messageLines.push(`Comment: ${comment}`);
+
+  ratingMessage.textContent = "Thank you! Your review is ready to send through WhatsApp.";
+  ratingMessage.classList.remove("is-error");
+  window.open(`https://wa.me/254790862416?text=${encodeURIComponent(messageLines.join("\n"))}`, "_blank", "noopener,noreferrer");
+});
+
 const bookingForm = document.querySelector("#booking-form");
 const bookingDate = bookingForm.elements.date;
 const today = new Date();

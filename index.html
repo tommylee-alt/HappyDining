@@ -29,6 +29,7 @@
         <a href="#menu">The menu</a>
         <a href="#experience">Services</a>
         <a href="#visit">Visit</a>
+        <a href="#rating">Rating</a>
         <a href="#feedback">Message us</a>
         <a href="#faq">FAQ</a>
         <a href="tel:+254790862416">Contact</a>
@@ -243,6 +244,36 @@
             <div class="visit-detail"><span class="visit-detail__label">SAY HELLO</span><a href="tel:+254790862416">+254 790 862 416 <span>↗</span></a></div>
           </div>
         </div>
+      </section>
+
+      <section class="rating-section section-pad" id="rating">
+        <div class="rating-section__copy reveal">
+          <p class="eyebrow"><span class="eyebrow__line"></span> Share your experience</p>
+          <h2>How was<br /><em>your visit?</em></h2>
+          <p>Choose a rating and leave a short comment for our team.</p>
+        </div>
+        <form class="rating-form reveal" id="rating-form">
+          <fieldset class="rating-fieldset">
+            <legend>Your rating</legend>
+            <input type="hidden" name="rating" id="rating-value" value="" required />
+            <div class="rating-stars" role="radiogroup" aria-label="Rating from 1 to 5 stars">
+              <button type="button" class="rating-star" data-rating="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+              <button type="button" class="rating-star" data-rating="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+              <button type="button" class="rating-star" data-rating="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+              <button type="button" class="rating-star" data-rating="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+              <button type="button" class="rating-star" data-rating="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+            </div>
+            <p class="rating-label" id="rating-label">Select a rating</p>
+          </fieldset>
+          <label class="field field--notes" for="rating-comment">
+            <span>Your comment <small>Optional</small></span>
+            <textarea id="rating-comment" name="comment" rows="3" placeholder="Tell us what you enjoyed or how we can improve..."></textarea>
+          </label>
+          <div class="rating-form__submit">
+            <button class="button button--dark" type="submit">Send review <span>↗</span></button>
+            <p class="rating-message" id="rating-message" role="status" aria-live="polite"></p>
+          </div>
+        </form>
       </section>
 
       <section class="review-strip" id="feedback">
