@@ -1,291 +1,637 @@
-const menuToggle = document.querySelector(".menu-toggle");
-const navigation = document.querySelector(".nav");
+"use strict";
 
-const setNavigationOpen = (isOpen) => {
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
-  navigation.classList.toggle("is-open", isOpen);
-  document.body.classList.toggle("menu-open", isOpen);
+/* =========================================
+   SHARED UTILITIES
+========================================= */
+
+const $ = (selector, parent = document) =>
+  parent.querySelector(selector);
+
+const $$ = (selector, parent = document) =>
+  Array.from(parent.querySelectorAll(selector));
+
+const setStatus = (element, message, isError = false) => {
+  if (!element) return;
+
+  element.textContent = message;
+  element.classList.toggle("is-error", isError);
+  element.classList.add("is-visible");
 };
 
-menuToggle.addEventListener("click", () => {
-  setNavigationOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+
+/* =========================================
+   MOBILE NAVIGATION
+========================================= */
+
+const menuToggle = $(".menu-toggle");
+const navigation = $(".nav");
+
+function setNavigationOpen(isOpen) {
+  if (!menuToggle || !navigation) return;
+
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.setAttribute(
+    "aria-label",
+    isOpen ? "Close navigation" : "Open navigation"
+  );
+
+  navigation.classList.toggle("is-open", isOpen);
+  document.body.classList.toggle("menu-open", isOpen);
+}
+
+menuToggle?.addEventListener("click", () => {
+  const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+  setNavigationOpen(!isOpen);
 });
 
-navigation.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => setNavigationOpen(false));
+navigation?.addEventListener("click", (event) => {
+  if (event.target.closest("a")) {
+    setNavigationOpen(false);
+  }
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+  if (
+    event.key === "Escape" &&
+    menuToggle?.getAttribute("aria-expanded") === "true"
+  ) {
     setNavigationOpen(false);
     menuToggle.focus();
   }
 });
 
-document.querySelector("[data-current-year]").textContent = String(new Date().getFullYear());
 
-const revealElements = document.querySelectorAll(".reveal");
-if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
-  revealElements.forEach((element) => revealObserver.observe(element));
-} else {
-  revealElements.forEach((element) => element.classList.add("is-visible"));
+/* =========================================
+   FOOTER
+========================================= */
+
+const currentYear = $("[data-current-year]");
+
+if (currentYear) {
+  currentYear.textContent = new Date().getFullYear();
 }
 
-const menuCategoryButtons = document.querySelectorAll(".menu-filter");
-const menuCategories = document.querySelectorAll(".menu-category");
-menuCategoryButtons.forEach((button) => {
+
+/* =========================================
+   SCROLL REVEAL ANIMATIONS
+========================================= */
+
+const revealElements = $$(".reveal");
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+
+        target.classList.add("is-visible");
+        observer.unobserve(target);
+      });
+    },
+    {
+      threshold: 0.12,
+      rootMargin: "0px 0px -35px 0px"
+    }
+  );
+
+  revealElements.forEach((element) => {
+    revealObserver.observe(element);
+  });
+} else {
+  revealElements.forEach((element) => {
+    element.classList.add("is-visible");
+  });
+}
+
+
+/* =========================================
+   MENU CATEGORY FILTERS
+========================================= */
+
+const menuFilterButtons = $$(".menu-filter");
+const menuCategories = $$(".menu-category");
+
+menuFilterButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    const filter = button.dataset.menuFilter;
-    menuCategoryButtons.forEach((item) => {
+    const selectedCategory = button.dataset.menuFilter;
+
+    menuFilterButtons.forEach((item) => {
       const isActive = item === button;
+
       item.classList.toggle("is-active", isActive);
       item.setAttribute("aria-pressed", String(isActive));
     });
+
     menuCategories.forEach((category) => {
-      const shouldShow = category.dataset.menuCategory === filter;
-      category.hidden = !shouldShow;
-      if (shouldShow) {
+      const isSelected =
+        category.dataset.menuCategory === selectedCategory;
+
+      category.hidden = !isSelected;
+
+      if (isSelected) {
         category.classList.add("is-visible");
-        category.querySelector(".menu-items").scrollLeft = 0;
+
+        const menuItems = $(".menu-items", category);
+
+        menuItems?.scrollTo({
+          left: 0,
+          behavior: "smooth"
+        });
       }
     });
-    scheduleCenteredCardUpdate();
+
+    updateCenteredCards();
   });
 });
 
-const centerCarousels = document.querySelectorAll(".menu-items, .specials-section .menu-grid");
-const specialsGrid = document.querySelector(".specials-section .menu-grid");
-const specialsScrollButtons = document.querySelectorAll("[data-specials-scroll]");
-let centerUpdateFrame = 0;
-const updateCenteredCards = () => {
-  centerUpdateFrame = 0;
-  centerCarousels.forEach((carousel) => {
-    const cardSelector = carousel.matches(".menu-items") ? ".menu-item" : ".dish-card";
-    const cards = Array.from(carousel.querySelectorAll(cardSelector));
+
+/* =========================================
+   MENU AND SPECIALS CAROUSELS
+========================================= */
+
+const menuCarousels = $$(".menu-items");
+const specialsGrid = $(".specials-section .menu-grid");
+const specialsScrollButtons = $$("[data-specials-scroll]");
+
+let carouselFrame = null;
+
+function getCarouselCards(carousel) {
+  const selector = carousel.matches(".menu-items")
+    ? ".menu-item"
+    : ".dish-card";
+
+  return $$(selector, carousel);
+}
+
+function updateCenteredCards() {
+  carouselFrame = null;
+
+  const carousels = [
+    ...menuCarousels,
+    ...(specialsGrid ? [specialsGrid] : [])
+  ];
+
+  carousels.forEach((carousel) => {
+    const cards = getCarouselCards(carousel);
+
     if (!carousel.getClientRects().length) {
-      cards.forEach((card) => card.classList.remove("is-centered"));
+      cards.forEach((card) => {
+        card.classList.remove("is-centered");
+      });
+
       return;
     }
 
-    const bounds = carousel.getBoundingClientRect();
-    const center = bounds.left + bounds.width / 2;
-    let closestCard = null;
-    let closestDistance = Infinity;
+    const carouselBounds = carousel.getBoundingClientRect();
+    const carouselCenter =
+      carouselBounds.left + carouselBounds.width / 2;
 
-    cards.filter((card) => !card.hidden).forEach((card) => {
-      const cardBounds = card.getBoundingClientRect();
-      const distance = Math.abs(cardBounds.left + cardBounds.width / 2 - center);
-      if (distance < closestDistance) {
+    let closestCard = null;
+    let shortestDistance = Infinity;
+
+    cards.forEach((card) => {
+      if (card.hidden) return;
+
+      const bounds = card.getBoundingClientRect();
+      const cardCenter = bounds.left + bounds.width / 2;
+      const distance = Math.abs(cardCenter - carouselCenter);
+
+      if (distance < shortestDistance) {
+        shortestDistance = distance;
         closestCard = card;
-        closestDistance = distance;
       }
     });
 
-    cards.forEach((card) => card.classList.toggle("is-centered", card === closestCard));
+    cards.forEach((card) => {
+      card.classList.toggle("is-centered", card === closestCard);
+    });
   });
 
-  if (specialsGrid) {
-    const maxScroll = Math.max(0, specialsGrid.scrollWidth - specialsGrid.clientWidth);
-    specialsScrollButtons.forEach((button) => {
-      const direction = Number(button.dataset.specialsScroll);
-      button.disabled = direction < 0 ? specialsGrid.scrollLeft <= 1 : specialsGrid.scrollLeft >= maxScroll - 1;
-    });
-  }
-};
+  updateSpecialsControls();
+}
 
-const scheduleCenteredCardUpdate = () => {
-  if (!centerUpdateFrame) {
-    centerUpdateFrame = requestAnimationFrame(() => {
-      updateCenteredCards();
-    });
-  }
-};
+function scheduleCarouselUpdate() {
+  if (carouselFrame !== null) return;
 
-centerCarousels.forEach((carousel) => {
-  carousel.addEventListener("scroll", scheduleCenteredCardUpdate, { passive: true });
-});
-window.addEventListener("resize", scheduleCenteredCardUpdate);
-updateCenteredCards();
+  carouselFrame = requestAnimationFrame(updateCenteredCards);
+}
+
+function updateSpecialsControls() {
+  if (!specialsGrid) return;
+
+  const maxScroll = Math.max(
+    0,
+    specialsGrid.scrollWidth - specialsGrid.clientWidth
+  );
+
+  specialsScrollButtons.forEach((button) => {
+    const direction = Number(button.dataset.specialsScroll);
+
+    button.disabled = direction < 0
+      ? specialsGrid.scrollLeft <= 1
+      : specialsGrid.scrollLeft >= maxScroll - 1;
+  });
+}
+
+[...menuCarousels, ...(specialsGrid ? [specialsGrid] : [])]
+  .forEach((carousel) => {
+    carousel.addEventListener("scroll", scheduleCarouselUpdate, {
+      passive: true
+    });
+  });
+
+window.addEventListener("resize", scheduleCarouselUpdate);
 
 specialsScrollButtons.forEach((button) => {
   button.addEventListener("click", () => {
     if (!specialsGrid) return;
 
-    const firstVisibleCard = specialsGrid.querySelector(".dish-card:not([hidden])");
-    const cardWidth = firstVisibleCard ? firstVisibleCard.offsetWidth : specialsGrid.clientWidth * 0.8;
-    const gap = Number.parseFloat(getComputedStyle(specialsGrid).columnGap) || 0;
     const direction = Number(button.dataset.specialsScroll);
-    specialsGrid.scrollBy({ left: direction * (cardWidth + gap), behavior: "smooth" });
+    const firstCard = $(".dish-card:not([hidden])", specialsGrid);
+
+    const cardWidth = firstCard
+      ? firstCard.getBoundingClientRect().width
+      : specialsGrid.clientWidth * 0.8;
+
+    const styles = getComputedStyle(specialsGrid);
+    const gap = parseFloat(styles.columnGap) || 0;
+
+    specialsGrid.scrollBy({
+      left: direction * (cardWidth + gap),
+      behavior: "smooth"
+    });
   });
 });
 
-const filterButtons = document.querySelectorAll(".filter-chip");
-const dishes = document.querySelectorAll(".dish-card");
-filterButtons.forEach((button) => {
+
+/* =========================================
+   CHEF'S SPECIALS FILTER
+========================================= */
+
+const specialFilterButtons = $$(".filter-chip");
+const specialCards = $$(".dish-card");
+
+specialFilterButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    const filter = button.dataset.filter;
-    filterButtons.forEach((item) => item.classList.toggle("is-active", item === button));
-    dishes.forEach((dish) => {
-      const shouldShow = filter === "all" || dish.dataset.category === filter;
-      dish.hidden = !shouldShow;
+    const selectedFilter = button.dataset.filter;
+
+    specialFilterButtons.forEach((item) => {
+      const isActive = item === button;
+
+      item.classList.toggle("is-active", isActive);
+      item.setAttribute("aria-pressed", String(isActive));
+    });
+
+    specialCards.forEach((card) => {
+      const shouldShow =
+        selectedFilter === "all" ||
+        card.dataset.category === selectedFilter;
+
+      card.hidden = !shouldShow;
+
       if (shouldShow) {
-        dish.classList.remove("is-visible");
-        requestAnimationFrame(() => dish.classList.add("is-visible"));
+        card.classList.remove("is-visible");
+
+        requestAnimationFrame(() => {
+          card.classList.add("is-visible");
+        });
+      } else {
+        card.classList.remove("is-centered");
       }
     });
+
     if (specialsGrid) {
-      specialsGrid.scrollTo({ left: 0, behavior: "smooth" });
-      scheduleCenteredCardUpdate();
+      specialsGrid.scrollTo({
+        left: 0,
+        behavior: "smooth"
+      });
     }
+
+    scheduleCarouselUpdate();
   });
 });
 
-const ratingForm = document.querySelector("#rating-form");
-const ratingValue = document.querySelector("#rating-value");
-const ratingStars = Array.from(document.querySelectorAll(".rating-star"));
-const ratingLabel = document.querySelector("#rating-label");
-const ratingMessage = document.querySelector("#rating-message");
-const ratingLabels = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
+updateCenteredCards();
 
-const displayRating = (rating) => {
+
+/* =========================================
+   CUSTOMER RATINGS AND REVIEWS
+========================================= */
+
+const ratingForm = $("#rating-form");
+const ratingInput = $("#rating-value");
+const ratingStars = $$(".rating-star");
+const ratingLabel = $("#rating-label");
+const ratingMessage = $("#rating-message");
+
+const ratingDescriptions = [
+  "",
+  "Poor",
+  "Fair",
+  "Good",
+  "Very good",
+  "Excellent"
+];
+
+function displayRating(value) {
   ratingStars.forEach((star) => {
     const starValue = Number(star.dataset.rating);
-    star.classList.toggle("is-active", starValue <= rating);
-  });
-};
 
-ratingStars.forEach((star) => {
-  star.addEventListener("mouseenter", () => displayRating(Number(star.dataset.rating)));
-  star.addEventListener("focus", () => displayRating(Number(star.dataset.rating)));
-  star.addEventListener("mouseleave", () => displayRating(Number(ratingValue.value)));
-  star.addEventListener("blur", () => displayRating(Number(ratingValue.value)));
+    star.classList.toggle("is-active", starValue <= value);
+  });
+}
+
+function selectRating(value) {
+  if (!ratingInput || value < 1 || value > 5) return;
+
+  ratingInput.value = String(value);
+
+  ratingStars.forEach((star) => {
+    const isSelected = Number(star.dataset.rating) === value;
+
+    star.setAttribute("aria-checked", String(isSelected));
+    star.tabIndex = isSelected ? 0 : -1;
+  });
+
+  if (ratingLabel) {
+    ratingLabel.textContent =
+      `${value} out of 5 - ${ratingDescriptions[value]}`;
+  }
+
+  displayRating(value);
+}
+
+ratingStars.forEach((star, index) => {
+  const value = Number(star.dataset.rating);
+
+  star.addEventListener("mouseenter", () => {
+    displayRating(value);
+  });
+
+  star.addEventListener("mouseleave", () => {
+    displayRating(Number(ratingInput?.value || 0));
+  });
+
+  star.addEventListener("focus", () => {
+    displayRating(value);
+  });
+
+  star.addEventListener("blur", () => {
+    displayRating(Number(ratingInput?.value || 0));
+  });
+
   star.addEventListener("click", () => {
-    const rating = Number(star.dataset.rating);
-    ratingValue.value = String(rating);
-    ratingStars.forEach((item) => {
-      item.setAttribute("aria-checked", item === star ? "true" : "false");
-    });
-    ratingLabel.textContent = `${rating} out of 5 - ${ratingLabels[rating]}`;
-    displayRating(rating);
+    selectRating(value);
+  });
+
+  star.addEventListener("keydown", (event) => {
+    let nextRating = value;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+      nextRating = Math.min(5, value + 1);
+    } else if (
+      event.key === "ArrowLeft" ||
+      event.key === "ArrowDown"
+    ) {
+      nextRating = Math.max(1, value - 1);
+    } else if (event.key === "Home") {
+      nextRating = 1;
+    } else if (event.key === "End") {
+      nextRating = 5;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+
+    const nextStar = ratingStars.find(
+      (item) => Number(item.dataset.rating) === nextRating
+    );
+
+    selectRating(nextRating);
+    nextStar?.focus();
   });
 });
 
-ratingForm.addEventListener("submit", (event) => {
+ratingForm?.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!ratingValue.value) {
-    ratingMessage.textContent = "Please choose a star rating first.";
-    ratingMessage.classList.add("is-error");
-    ratingStars[0].focus();
+
+  const selectedRating = Number(ratingInput?.value);
+
+  if (!selectedRating) {
+    setStatus(
+      ratingMessage,
+      "Please select a rating before submitting.",
+      true
+    );
+
+    ratingStars[0]?.focus();
     return;
   }
 
-  const comment = ratingForm.elements.comment.value.trim();
-  const messageLines = [
-    "Hello Happy Dining, here is my review.",
-    `Rating: ${ratingValue.value} out of 5 stars`,
-  ];
-  if (comment) messageLines.push(`Comment: ${comment}`);
+  const comment = $("[name='comment']", ratingForm)?.value.trim();
 
-  ratingMessage.textContent = "Thank you! Your review is ready to send through WhatsApp.";
-  ratingMessage.classList.remove("is-error");
-  window.open(`https://wa.me/254790862416?text=${encodeURIComponent(messageLines.join("\n"))}`, "_blank", "noopener,noreferrer");
+  const message = [
+    "Hello Happy Dining, I would like to share my review.",
+    `Rating: ${selectedRating}/5 stars`
+  ];
+
+  if (comment) {
+    message.push(`Comment: ${comment}`);
+  }
+
+  const whatsappUrl =
+    `https://wa.me/254790862416?text=${encodeURIComponent(
+      message.join("\n")
+    )}`;
+
+  setStatus(
+    ratingMessage,
+    "Your review is ready. Please send it through WhatsApp."
+  );
+
+  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 });
 
-const bookingForm = document.querySelector("#booking-form");
-const bookingDate = bookingForm.elements.date;
-const today = new Date();
-const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-  .toISOString()
-  .split("T")[0];
-bookingDate.min = localToday;
 
-const bookingSubmitButton = bookingForm.querySelector('button[type="submit"]');
-const whatsappReservationLink = bookingForm.querySelector("#whatsapp-reservation");
-const reservationMessage = document.querySelector("#form-message");
+/* =========================================
+   RESERVATION FORM
+========================================= */
 
-const createWhatsAppReservationUrl = () => {
-  const data = new FormData(bookingForm);
-  const reservationDate = new Intl.DateTimeFormat("en-KE", {
+const bookingForm = $("#booking-form");
+const reservationMessage = $("#form-message");
+const whatsappReservationLink = $("#whatsapp-reservation");
+
+const bookingSubmitButton = bookingForm
+  ? $("button[type='submit']", bookingForm)
+  : null;
+
+const bookingDate = bookingForm?.elements.date;
+
+function getLocalDate() {
+  const now = new Date();
+
+  const localDate = new Date(
+    now.getTime() - now.getTimezoneOffset() * 60000
+  );
+
+  return localDate.toISOString().slice(0, 10);
+}
+
+if (bookingDate) {
+  bookingDate.min = getLocalDate();
+}
+
+function formatReservationDate(dateValue) {
+  const date = new Date(`${dateValue}T00:00:00`);
+
+  return new Intl.DateTimeFormat("en-KE", {
     day: "numeric",
     month: "long",
-    year: "numeric",
-  }).format(new Date(`${data.get("date")}T00:00:00`));
-  const [hours, minutes] = String(data.get("time")).split(":").map(Number);
-  const formattedTime = `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
-  const messageLines = [
-    "Hello Happy Dining, I'd like to request a reservation.",
-    `Name: ${String(data.get("name")).trim()}`,
-    `Email: ${data.get("email")}`,
-    `Phone: ${data.get("phone")}`,
-    `Date: ${reservationDate}`,
-    `Time: ${formattedTime}`,
-    `Guests: ${data.get("guests")}`,
-  ];
-  const tableChoice = data.get("table");
-  const notes = String(data.get("notes") || "").trim();
-  if (tableChoice) messageLines.push(`Table option: ${tableChoice}`);
-  if (notes) messageLines.push(`Notes: ${notes}`);
-  return `https://wa.me/254790862416?text=${encodeURIComponent(messageLines.join("\n"))}`;
-};
+    year: "numeric"
+  }).format(date);
+}
 
-whatsappReservationLink.addEventListener("click", (event) => {
-  if (!bookingForm.reportValidity()) {
+function formatReservationTime(timeValue) {
+  const [hours, minutes] = timeValue.split(":").map(Number);
+
+  const period = hours >= 12 ? "PM" : "AM";
+  const displayHours = hours % 12 || 12;
+
+  return `${displayHours}:${String(minutes).padStart(2, "0")} ${period}`;
+}
+
+function createWhatsAppReservationUrl() {
+  if (!bookingForm) return null;
+
+  const formData = new FormData(bookingForm);
+
+  const date = String(formData.get("date"));
+  const time = String(formData.get("time"));
+
+  const message = [
+    "Hello Happy Dining, I would like to request a reservation.",
+    `Name: ${String(formData.get("name")).trim()}`,
+    `Email: ${formData.get("email")}`,
+    `Phone: ${formData.get("phone")}`,
+    `Date: ${formatReservationDate(date)}`,
+    `Time: ${formatReservationTime(time)}`,
+    `Guests: ${formData.get("guests")}`
+  ];
+
+  const table = formData.get("table");
+  const notes = String(formData.get("notes") || "").trim();
+
+  if (table) {
+    message.push(`Table preference: ${table}`);
+  }
+
+  if (notes) {
+    message.push(`Additional notes: ${notes}`);
+  }
+
+  return `https://wa.me/254790862416?text=${encodeURIComponent(
+    message.join("\n")
+  )}`;
+}
+
+
+/* =========================================
+   WHATSAPP RESERVATIONS
+========================================= */
+
+whatsappReservationLink?.addEventListener("click", (event) => {
+  if (!bookingForm?.reportValidity()) {
     event.preventDefault();
     return;
   }
 
-  whatsappReservationLink.href = createWhatsAppReservationUrl();
-  reservationMessage.classList.remove("is-error");
-  reservationMessage.textContent = "Your reservation details are ready in WhatsApp. Review the message and tap Send; our team will reply there.";
-  reservationMessage.classList.add("is-visible");
+  const whatsappUrl = createWhatsAppReservationUrl();
+
+  if (!whatsappUrl) {
+    event.preventDefault();
+    return;
+  }
+
+  whatsappReservationLink.href = whatsappUrl;
+
+  setStatus(
+    reservationMessage,
+    "Your reservation details are ready in WhatsApp. Review the message and tap Send."
+  );
 });
 
-bookingForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!bookingForm.reportValidity() || bookingSubmitButton.disabled) return;
 
-  reservationMessage.classList.remove("is-visible", "is-error");
-  bookingSubmitButton.disabled = true;
-  bookingSubmitButton.replaceChildren(document.createTextNode("Sending..."));
+/* =========================================
+   FORMSPREE RESERVATION SUBMISSION
+========================================= */
+
+function setBookingButtonLoading(isLoading) {
+  if (!bookingSubmitButton) return;
+
+  bookingSubmitButton.disabled = isLoading;
+
+  bookingSubmitButton.textContent = isLoading
+    ? "Sending..."
+    : "Send reservation request ↗";
+}
+
+bookingForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!bookingForm.reportValidity()) return;
+
+  if (!bookingSubmitButton || bookingSubmitButton.disabled) {
+    return;
+  }
+
+  setBookingButtonLoading(true);
+
+  if (reservationMessage) {
+    reservationMessage.classList.remove("is-visible", "is-error");
+    reservationMessage.textContent = "";
+  }
 
   try {
     const response = await fetch(bookingForm.action, {
       method: "POST",
       body: new FormData(bookingForm),
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json"
+      }
     });
 
     if (!response.ok) {
-      throw new Error(`Formspree returned HTTP ${response.status}. Please try again.`);
+      throw new Error(
+        `The reservation service returned an error (${response.status}).`
+      );
     }
 
-    reservationMessage.textContent = "Thanks! Your reservation request was sent through Formspree. Our team will reply to the email or phone number you provided.";
-    reservationMessage.classList.add("is-visible");
-    window.alert("Your reservation request was sent successfully!");
+    setStatus(
+      reservationMessage,
+      "Thank you! Your reservation request has been submitted. Our team will contact you shortly."
+    );
+
     bookingForm.reset();
+
+    if (bookingDate) {
+      bookingDate.min = getLocalDate();
+    }
+
   } catch (error) {
-    console.error("Reservation request failed.", error);
-    const details = error instanceof TypeError
-      ? "We couldn't reach the reservation service. Check your connection and try again."
-      : error instanceof Error
-        ? error.message
-        : "An unexpected error occurred.";
-    reservationMessage.textContent = `Your reservation wasn't sent. ${details} You can also call +254 790 862 416.`;
-    reservationMessage.classList.add("is-visible", "is-error");
+    console.error("Reservation submission failed:", error);
+
+    const message = error instanceof TypeError
+      ? "Unable to connect to the reservation service. Please check your internet connection."
+      : error.message || "An unexpected error occurred.";
+
+    setStatus(
+      reservationMessage,
+      `Your reservation could not be submitted. ${message} You can also call +254 790 862 416.`,
+      true
+    );
+
   } finally {
-    bookingSubmitButton.disabled = false;
-    const arrow = document.createElement("span");
-    arrow.textContent = "↗";
-    bookingSubmitButton.replaceChildren(document.createTextNode("Send reservation request "), arrow);
+    setBookingButtonLoading(false);
   }
 });
-
