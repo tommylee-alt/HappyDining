@@ -688,3 +688,144 @@ menuScrollButtons.forEach((button) => {
     });
   });
 });
+(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const hero = $(".hero");
+  const heroImage = $(".hero__image");
+  if (!hero || !heroImage) return;
+
+  let rafId = null;
+
+  const updateParallax = () => {
+    rafId = null;
+    if (window.innerWidth <= 1150) {
+      heroImage.style.transform = "";
+      return;
+    }
+    const rect = hero.getBoundingClientRect();
+    const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
+    const offset = Math.round(progress * 26);
+    heroImage.style.transform = `translateY(${offset}px)`;
+  };
+
+  const onScrollOrResize = () => {
+    if (rafId !== null) return;
+    rafId = requestAnimationFrame(updateParallax);
+  };
+
+  window.addEventListener("scroll", onScrollOrResize, { passive: true });
+  window.addEventListener("resize", onScrollOrResize, { passive: true });
+  updateParallax();
+})();
+
+/* =========================================
+   SCROLL-LINKED BACKGROUND PARALLAX
+========================================= */
+
+(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const movingSections = $$(".story, .visit, .faq");
+  const specialsSection = $(".specials-section");
+  const reservationSection = $(".reservation");
+  const visitMap = $(".visit__map");
+  const hero = $(".hero");
+
+  let parallaxFrame = null;
+
+  function getProgress(el) {
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    // -1 when below viewport, 0 when centered, +1 when above
+    const centerOffset = (rect.top + rect.height / 2 - vh / 2) / (vh / 2 + rect.height / 2);
+    return Math.max(-1, Math.min(1, centerOffset));
+  }
+
+  function updateMovingBackgrounds() {
+    parallaxFrame = null;
+    const isMobile = window.innerWidth <= 760;
+    const scale = isMobile ? 0.45 : 1;
+
+    // Hero copy and photo move at slightly different speeds
+    if (hero) {
+      const rect = hero.getBoundingClientRect();
+      if (rect.bottom > 0) {
+        const y = Math.max(0, -rect.top);
+        hero.style.setProperty("--hero-img-shift", `${Math.round(y * 0.14 * scale)}px`);
+        hero.style.setProperty("--hero-copy-shift", `${Math.round(y * 0.06 * scale)}px`);
+      }
+    }
+
+    // Soft radial glow behind Story, Visit, and FAQ
+    movingSections.forEach((section) => {
+      const p = getProgress(section);
+      section.style.setProperty("--bg-shift", `${Math.round(p * 36 * scale)}px`);
+    });
+
+    // Chef's specials decorative ring
+    if (specialsSection) {
+      const p = getProgress(specialsSection);
+      specialsSection.style.setProperty("--ring-shift", `${Math.round(p * 48 * scale)}px`);
+    }
+
+    // Reservation watermark star
+    if (reservationSection) {
+      const p = getProgress(reservationSection);
+      reservationSection.style.setProperty("--star-shift", `${Math.round(p * 40 * scale)}px`);
+      reservationSection.style.setProperty("--star-rot", `${Math.round(p * 18)}deg`);
+    }
+
+    // Visit map grid
+    if (visitMap) {
+      const p = getProgress(visitMap);
+      visitMap.style.setProperty("--map-shift", `${Math.round(p * 24 * scale)}px`);
+    }
+  }
+
+  function scheduleMovingBackgrounds() {
+    if (parallaxFrame !== null) return;
+    parallaxFrame = requestAnimationFrame(updateMovingBackgrounds);
+  }
+
+  window.addEventListener("scroll", scheduleMovingBackgrounds, { passive: true });
+  window.addEventListener("resize", scheduleMovingBackgrounds, { passive: true });
+  updateMovingBackgrounds();
+})();
+const movingSections = $$(".story, .menu-section, .visit, .rating-section, .review-strip, .faq");
+(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const bands = Array.from(
+    document.querySelectorAll(
+      ".story, .menu-section, .specials-section, .experience, .reservation, .visit, .rating-section, .review-strip, .faq"
+    )
+  );
+  if (!bands.length) return;
+
+  let frame = null;
+
+  const tick = () => {
+    frame = null;
+    const vh = window.innerHeight || 1;
+    const factor = window.innerWidth <= 760 ? 36 : 78;
+
+    for (const band of bands) {
+      const rect = band.getBoundingClientRect();
+      const total = vh + rect.height;
+      const progress = (vh - rect.top) / Math.max(1, total);
+      const clamped = Math.max(0, Math.min(1, progress));
+      const offset = Math.round((clamped - 0.5) * factor * 2);
+      band.style.setProperty("--section-bg-y", `${offset}px`);
+    }
+  };
+
+  const schedule = () => {
+    if (frame !== null) return;
+    frame = requestAnimationFrame(tick);
+  };
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  tick();
+})();
